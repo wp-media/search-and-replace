@@ -35,13 +35,44 @@ class ExporterTest extends AbstractTestCase {
 		Functions\when( 'get_current_user_id' )->justReturn( 5 );
 		Functions\expect( 'set_site_transient' )
 			->once()
-			->with( 'insr_backup_' . md5( 'test__database_wp_.sql' ), '2:5', 3600 );
+			->with( 'insr_backup_' . md5( 'test__database_wp__2_5.sql' ), '2:5', 3600 )
+			->andReturnUsing(
+				function () use ( $dir ) {
+					// The owner must be known before anything is written to the file.
+					$this->assertFileNotExists( $dir . 'test__database_wp__2_5.sql' );
+				}
+			);
 
+		@unlink( $dir . 'test__database_wp__2_5.sql' );
 		$report = $this->get_exporter()->db_backup();
 
-		$this->assertSame( 'test__database_wp_.sql', $report['filename'] );
+		$this->assertSame( 'test__database_wp__2_5.sql', $report['filename'] );
 
-		@unlink( $dir . 'test__database_wp_.sql' );
+		@unlink( $dir . 'test__database_wp__2_5.sql' );
+	}
+
+	public function test_db_backup_uses_a_file_per_site_and_user() {
+
+		$dir = sys_get_temp_dir() . '/';
+
+		Functions\when( 'get_temp_dir' )->justReturn( $dir );
+		Functions\when( 'esc_attr__' )->returnArg( 1 );
+		Functions\when( '__' )->returnArg( 1 );
+		Functions\when( 'set_site_transient' )->justReturn( true );
+		Functions\when( 'get_current_blog_id' )->justReturn( 1 );
+		Functions\when( 'get_current_user_id' )->justReturn( 1 );
+
+		$main_site = $this->get_exporter()->db_backup()['filename'];
+
+		Functions\when( 'get_current_blog_id' )->justReturn( 2 );
+		Functions\when( 'get_current_user_id' )->justReturn( 5 );
+
+		$subsite = $this->get_exporter()->db_backup()['filename'];
+
+		$this->assertNotSame( $main_site, $subsite );
+
+		@unlink( $dir . $main_site );
+		@unlink( $dir . $subsite );
 	}
 
 	/**

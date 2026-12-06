@@ -113,9 +113,14 @@ class Exporter {
 		// wp_blogs needs special treatment in multisite domain replace, we need to check later if we are working on it.
 		$wp_blogs_table = $table_prefix . 'blogs';
 
-		$this->backup_filename = $new_table_prefix === '' ?
-			DB_NAME . "_$table_prefix.sql" :
-			DB_NAME . "_$new_table_prefix.sql";
+		// One file per site and user: a shared name let other sites read a backup while it was being written.
+		$this->backup_filename = sprintf(
+			'%s_%s_%d_%d.sql',
+			DB_NAME,
+			'' === $new_table_prefix ? $table_prefix : $new_table_prefix,
+			get_current_blog_id(),
+			get_current_user_id()
+		);
 
 		// If the directory for the backup isn't writable, don't proceed.
 		// @ToDo Use WP_Filesystem() to access to the file system.
@@ -124,6 +129,9 @@ class Exporter {
 
 			return $report;
 		}
+
+		// Record the owner before writing, so the file is never served to anyone else while it is filled.
+		$this->remember_backup_owner( $this->backup_filename );
 
 		$this->fp = $this->open( $this->backup_dir . $this->backup_filename );
 
@@ -203,8 +211,6 @@ class Exporter {
 		}
 
 		$report ['filename'] = $this->backup_filename;
-
-		$this->remember_backup_owner( $this->backup_filename );
 
 		return $report;
 	}
