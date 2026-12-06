@@ -1,0 +1,15 @@
+# Weekly and grouped, so updates arrive as one review rather than a dozen. The
+# cooldown keeps a version out until it has been public a week: a hijacked release
+# is usually caught and pulled within days. Composer is left out: no lock file is
+# committed, so there is nothing for Dependabot to bump.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]

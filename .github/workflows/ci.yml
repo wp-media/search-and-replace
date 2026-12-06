@@ -1,0 +1,118 @@
+name: CI
+
+# One job per question a reviewer asks, so a pull request shows which one failed
+# without anyone opening a log: does the code run on every PHP we support, do the
+# tests pass on each of them, did a secret get committed, are the workflows sound.
+
+on:
+  # Every pull request, whatever it targets, so a stacked one is checked too.
+  pull_request:
+  push:
+    branches: [master]
+
+# Nothing here writes to the repository.
+permissions:
+  contents: read
+
+# A new push to a pull request makes the previous run moot. Runs on master are
+# never cancelled: each one is the record of what was merged.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  compat:
+    name: PHP compatibility
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.4'
+          coverage: none
+          tools: composer:v2
+      # No composer.lock is committed: each job resolves for its own PHP.
+      - run: composer update --no-interaction --no-progress
+      # Static check of every PHP file against "Requires PHP" in readme.txt, so a
+      # function that PHP removed or deprecated fails here, not on a customer's site.
+      - run: composer compat
+
+  tests:
+    name: PHPUnit on PHP ${{ matrix.php }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        # From "Requires PHP" in readme.txt to the newest PHP WordPress supports.
+        php: ['7.4', '8.0', '8.1', '8.2', '8.3', '8.4']
+    services:
+      # The SQL import tests run real queries. MariaDB, because PHP's mysqli
+      # cannot log in with MySQL 8's default authentication on every version.
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_DATABASE: test__database
+          MARIADB_USER: insr
+          MARIADB_PASSWORD: insr
+          MARIADB_RANDOM_ROOT_PASSWORD: '1'
+        ports: ['3306:3306']
+        options: --health-cmd "healthcheck.sh --connect --innodb_initialized" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mysqli
+          coverage: none
+          tools: composer:v2
+      - run: composer update --no-interaction --no-progress
+      # Deprecations fail the run (see phpunit.xml.dist): a notice in the test log
+      # is a notice on every admin screen of a site with WP_DEBUG on.
+      - run: composer test
+
+  secrets:
+    name: No committed secrets
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      # The whole history, not only this change: it takes seconds, and a secret
+      # committed then deleted is still in every clone.
+      # git in the container runs as root over a checkout the runner's user owns,
+      # which git refuses as dubious ownership unless the directory is declared safe.
+      - run: >
+          docker run --rm -v "$PWD:/repo"
+          -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo
+          zricethezav/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+          git /repo --redact --no-banner --verbose
+
+  workflows:
+    name: GitHub Actions lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Syntax, expressions, and every run: block through shellcheck.
+      - run: >
+          docker run --rm -v "$PWD:/repo" --workdir /repo
+          rhysd/actionlint@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
+          -color
+      # Security, which actionlint does not look at: an action pinned by tag, a token
+      # wider than the job needs, a persisted credential, an expression pasted into a
+      # script. Medium and above, offline.
+      - if: ${{ !cancelled() }}
+        run: >
+          docker run --rm -v "$PWD:/repo" --workdir /repo
+          ghcr.io/zizmorcore/zizmor@sha256:ecd3ffe6158de1322e05a044ed43749bee12b1dccb7e1a7859bc6ac4b2a1c516
+          --offline --no-progress --min-severity medium --format github .
