@@ -25,7 +25,7 @@ composer test       # PHPUnit, deprecations fail the run
 composer compat     # PHPCompatibility against PHP 7.4+
 ```
 
-CI runs both on every pull request, the tests on PHP 7.4 to 8.4, plus a secret scan and a lint of the workflows. See [Testing](docs/testing.md). `composer lint` (WordPress Coding Standards) runs but is not gated yet: the legacy code has about 200 violations.
+CI runs both on every pull request, the tests on PHP 7.4 to 8.4, plus a secret scan and a lint of the workflows. See [Testing](docs/testing.md). `composer lint` (WordPress Coding Standards) runs but is not gated yet: the legacy code has more than 200 violations.
 
 ## Pull requests
 

@@ -11,7 +11,7 @@ CI (`.github/workflows/ci.yml`) is one job per question, so a red pull request s
 | `No committed secrets` | Is a credential anywhere in the history? (gitleaks) | see below |
 | `GitHub Actions lint` | Are the workflows valid and safe? (actionlint, zizmor) | see below |
 
-`composer lint` (WordPress Coding Standards) is not a CI check yet: the legacy code has about 200 violations. Fixing a file you touch is welcome.
+`composer lint` (WordPress Coding Standards) is not a CI check yet: the legacy code has more than 200 violations. Fixing a file you touch is welcome.
 
 ## Running the tests
 
