@@ -350,7 +350,7 @@ class Exporter {
 	 * @return array $table_report Reports the changes made to the db.
 	 * @throws \Throwable
 	 */
-	public function backup_table( $search = '', $replace = '', $table, $new_table_prefix = '', $csv = null ) {
+	public function backup_table( $search, $replace, $table, $new_table_prefix = '', $csv = null ) {
 
 		$table_report = [
 			'table_name' => $table,
@@ -485,10 +485,10 @@ class Exporter {
 		// Prepare CSV data.
 		if ( $csv !== null ) {
 			$csv_lines = explode( "\n", $csv );
-			$csv_head  = str_getcsv( 'search,replace' );
+			$csv_head  = str_getcsv( 'search,replace', ',', '"', '\\' );
 
 			foreach ( $csv_lines as $line ) {
-				$csv_line = str_getcsv( $line );
+				$csv_line = str_getcsv( $line, ',', '"', '\\' );
 				if ( count( $csv_line ) === 2 ) {
 					$this->csv_data[] = array_combine( $csv_head, $csv_line );
 				}
