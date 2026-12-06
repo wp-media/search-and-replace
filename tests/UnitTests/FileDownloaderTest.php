@@ -41,10 +41,9 @@ class FileDownloaderTest extends AbstractTestCase {
 			->once();
 	}
 
-	/**
-	 * @expectedException \Exception
-	 */
 	public function test_deliver_that_invalid_nonce_die() {
+
+		$this->expectException( \Exception::class );
 
 		global $_POST;
 
@@ -117,7 +116,8 @@ class FileDownloaderTest extends AbstractTestCase {
 
 		$max_exec_time_mock = $this->get_max_exec_mock();
 
-		$this->setExpectedException( '\Exception', 'WP DIE' );
+		$this->expectException( \Exception::class );
+		$this->expectExceptionMessage( 'WP DIE' );
 
 		$instance = new FileDownloader( $exporter_mock, $max_exec_time_mock );
 		$instance->deliver_backup_file();
@@ -163,7 +163,8 @@ class FileDownloaderTest extends AbstractTestCase {
 
 		$max_exec_time_mock = $this->get_max_exec_mock();
 
-		$this->setExpectedException( '\Exception', 'WP DIE' );
+		$this->expectException( \Exception::class );
+		$this->expectExceptionMessage( 'WP DIE' );
 
 		$instance = new FileDownloader( $exporter_mock, $max_exec_time_mock );
 		$instance->deliver_backup_file();

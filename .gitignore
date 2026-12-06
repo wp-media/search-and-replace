@@ -25,3 +25,6 @@ vendor/*
 .idea/
 *.ipr
 *.iws
+
+# PHPUnit
+.phpunit.result.cache

@@ -8,7 +8,7 @@ use Inpsyde\SearchReplace\Tests\AbstractTestCase;
 
 class ManagerTest extends AbstractTestCase {
 
-	protected function setUp() {
+	protected function setUp(): void {
 
 		parent::setUp();
 
@@ -56,7 +56,8 @@ class ManagerTest extends AbstractTestCase {
 				}
 			);
 
-		$this->setExpectedException( '\Exception', 'WP DIE' );
+		$this->expectException( \Exception::class );
+		$this->expectExceptionMessage( 'WP DIE' );
 
 		$this->save_page( $manager, 'sql-import' );
 	}
@@ -116,7 +117,8 @@ class ManagerTest extends AbstractTestCase {
 				}
 			);
 
-		$this->setExpectedException( '\Exception', 'WP DIE' );
+		$this->expectException( \Exception::class );
+		$this->expectExceptionMessage( 'WP DIE' );
 
 		$this->save_page( $manager, 'search-replace' );
 	}

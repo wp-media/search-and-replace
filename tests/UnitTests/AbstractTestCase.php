@@ -32,14 +32,18 @@ abstract class AbstractTestCase extends TestCase {
 		return $stub;
 	}
 
-	protected function setUp() {
+	protected function setUp(): void {
 
 		parent::setUp();
 		Monkey\setUp();
+		Monkey\Functions\when( 'wp_unslash' )->returnArg();
+		Monkey\Functions\when( 'sanitize_text_field' )->returnArg();
 	}
 
-	protected function tearDown() {
+	protected function tearDown(): void {
 
+		// Mockery and Brain Monkey expectations are assertions too: count them, or PHPUnit flags the test as risky.
+		$this->addToAssertionCount( \Mockery::getContainer()->mockery_getExpectationCount() );
 		Monkey\tearDown();
 		parent::tearDown();
 	}

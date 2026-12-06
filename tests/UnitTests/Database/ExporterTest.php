@@ -24,6 +24,18 @@ class ExporterTest extends AbstractTestCase {
 		);
 	}
 
+	/**
+	 * backup_table() writes to the file db_backup() opens: give it one in memory.
+	 */
+	private function with_backup_stream( Exporter $exporter ) {
+
+		$fp = new \ReflectionProperty( Exporter::class, 'fp' );
+		$fp->setAccessible( true );
+		$fp->setValue( $exporter, fopen( 'php://memory', 'wb' ) );
+
+		return $exporter;
+	}
+
 	public function test_db_backup_remembers_who_created_the_backup() {
 
 		$dir = sys_get_temp_dir() . '/';
@@ -228,7 +240,7 @@ class ExporterTest extends AbstractTestCase {
 		$wp_error_mock->shouldReceive( 'add' )
 		              ->zeroOrMoreTimes();
 
-		$instance = new Exporter( $replace_mock, $dbm_mock, $wp_error_mock );
+		$instance = $this->with_backup_stream( new Exporter( $replace_mock, $dbm_mock, $wp_error_mock ) );
 		$response = $instance->backup_table( 'search', 'replace', 'wp_simple_table' );
 
 		$this->assertSame( 1, $response['change'] );
@@ -363,7 +375,7 @@ class ExporterTest extends AbstractTestCase {
 		$wp_error_mock->shouldReceive( 'add' )
 		              ->zeroOrMoreTimes();
 
-		$instance = new Exporter( $replace_mock, $dbm_mock, $wp_error_mock );
+		$instance = $this->with_backup_stream( new Exporter( $replace_mock, $dbm_mock, $wp_error_mock ) );
 		$response = $instance->backup_table( 'search', 'replace', 'wp_simple_table' );
 
 		$this->assertSame( 0, $response['change'] );
@@ -502,10 +514,10 @@ class ExporterTest extends AbstractTestCase {
 		$wp_error_mock->shouldReceive( 'add' )
 		              ->zeroOrMoreTimes();
 
-		$instance = new Exporter( $replace_mock, $dbm_mock, $wp_error_mock );
+		$instance = $this->with_backup_stream( new Exporter( $replace_mock, $dbm_mock, $wp_error_mock ) );
 		$response = $instance->backup_table( 'search', 'replace', 'wp_simple_table', 'new_table_prefix_' );
 
-		$this->assertContains( 'new_table_prefix_', $response['new_table_name'] );
+		$this->assertStringContainsString( 'new_table_prefix_', $response['new_table_name'] );
 	}
 
 	public function test_csv_data_string_replace() {
@@ -643,7 +655,7 @@ class ExporterTest extends AbstractTestCase {
 
 		$csv_data = 'search_cv,replace_cv';
 
-		$instance = new Exporter( $replace_mock, $dbm_mock, $wp_error_mock );
+		$instance = $this->with_backup_stream( new Exporter( $replace_mock, $dbm_mock, $wp_error_mock ) );
 		$response = $instance->backup_table( 'search', 'replace', 'wp_simple_table', 'new_table_prefix_', $csv_data );
 
 		$this->assertSame( 3, $response['change'] );
@@ -784,7 +796,7 @@ class ExporterTest extends AbstractTestCase {
 
 		$csv_data = 'search_cv,replace_cv';
 
-		$instance = new Exporter( $replace_mock, $dbm_mock, $wp_error_mock );
+		$instance = $this->with_backup_stream( new Exporter( $replace_mock, $dbm_mock, $wp_error_mock ) );
 		$response = $instance->backup_table( '', '', 'wp_simple_table', 'new_table_prefix_', $csv_data );
 
 		$this->assertSame( 3, $response['change'] );

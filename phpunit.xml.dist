@@ -7,8 +7,9 @@
 	backupGlobals="true"
 	backupStaticAttributes="true"
 	processIsolation="true"
-	stopOnError="true"
-	stopOnFailure="true"
+	convertDeprecationsToExceptions="true"
+	failOnRisky="true"
+	failOnWarning="true"
 >
 	<testsuites>
 		<testsuite name="unit tests">
@@ -18,16 +19,9 @@
 
 	<php>
 		<const name="DB_HOST" value="127.0.0.1"/>
-		<const name="DB_USER" value="travis"/>
-		<const name="DB_PASSWORD" value=""/>
+		<const name="DB_USER" value="insr"/>
+		<const name="DB_PASSWORD" value="insr"/>
 		<const name="DB_NAME" value="test__database"/>
 	</php>
-
-	<filter>
-		<whitelist>
-			<directory suffix=".php">./inc</directory>
-			<file>./</file>
-		</whitelist>
-	</filter>
 
 </phpunit>
