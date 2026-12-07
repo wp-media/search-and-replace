@@ -40,7 +40,7 @@ WordPress 4.x (might work with 3.x, but not tested yet)
 ## Usage
 Go to `Tools -> Search & Replace` to view the plugin's user interface.
 
-![screenshot-6](https://raw.githubusercontent.com/wp-media/search-and-replace/master/assets/wporg/screenshot-6.png)
+![screenshot-6](https://raw.githubusercontent.com/wp-media/search-and-replace/master/.wordpress-org/screenshot-6.png)
 
 #### *Backup Database* tab
 **Urgent: Backup your database!**
@@ -77,7 +77,7 @@ http://neuweb.com/wordpress/content/...
 
 If you are running a WordPress multisite and want to export the tables of all sites, run the plugin on the main site. Using the plugin on a subsite will only backup the tables of that subsite.
 
-![screenshot-4](https://raw.githubusercontent.com/wp-media/search-and-replace/master/assets/wporg/screenshot-4.png)
+![screenshot-4](https://raw.githubusercontent.com/wp-media/search-and-replace/master/.wordpress-org/screenshot-4.png)
 
 #### *Replace Domain/URL* Tab
 If you want to migrate your site to another domain, please enter here your new domain URL, then download a sql file with the replaced URLs. Import this file into the database of your WordPress installation on your new domain.
@@ -91,7 +91,7 @@ Press *Replace Domain URL* button to download your SQL file for migration.
 **Multisite usage:**
 If you are running multisite and want to migrate the tables of all sites, run the plugin on the main site. Using the plugin on a subsite will only migrate the tables of that subsite. The plugin will also replace the domain names (without http(s)://) in the *wp_blogs* table.
 
-![screenshot-2](https://raw.githubusercontent.com/wp-media/search-and-replace/master/assets/wporg/screenshot-2.png)
+![screenshot-2](https://raw.githubusercontent.com/wp-media/search-and-replace/master/.wordpress-org/screenshot-2.png)
 
 #### *Search and Replace* Tab
 **Please backup your database before any search/replace!**
@@ -104,12 +104,12 @@ If you want to apply the changes, uncheck the "dry run"-button, choose if you wa
 
 If you are running multisite and want to search the tables of all sites, run the plugin on the main site. Using the plugin on a subsite will only show the tables for that subsite.
 
-![screenshot-1](https://raw.githubusercontent.com/wp-media/search-and-replace/master/assets/wporg/screenshot-1.png)
+![screenshot-1](https://raw.githubusercontent.com/wp-media/search-and-replace/master/.wordpress-org/screenshot-1.png)
 
 #### *Import SQL* tab
 Import a SQL file or a gzipped SQL file into your database here. This may delete or change existing tables in your database. Please backup your database before doing this!
 
-![screenshot-3](https://raw.githubusercontent.com/wp-media/search-and-replace/master/assets/wporg/screenshot-3.png)
+![screenshot-3](https://raw.githubusercontent.com/wp-media/search-and-replace/master/.wordpress-org/screenshot-3.png)
 
 ## Development
 How the plugin is built, the security rules every change keeps, and how to run the tests: see [`docs/`](docs/index.md). The short version is in [`AGENTS.md`](AGENTS.md).

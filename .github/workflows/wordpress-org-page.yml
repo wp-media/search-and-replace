@@ -1,0 +1,57 @@
+name: Update the wordpress.org page
+
+# The plugin page on wordpress.org without a release: readme.txt (description, FAQ,
+# "Tested up to") and the banners, icons and screenshots in .wordpress-org/.
+# Run it by hand from master (Actions > this workflow > Run workflow) once the
+# change is merged. Plugin code is never sent: that takes a release, see
+# docs/releasing.md.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Shares the release's group: never two commits to the SVN at once.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  update:
+    name: Readme and assets to wordpress.org
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment:
+      name: wordpress.org
+      url: https://wordpress.org/plugins/search-and-replace/
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check it runs from master
+        env:
+          REF: ${{ github.ref }}
+        run: |
+          [ "$REF" = refs/heads/master ] || { echo "::error::Run it from master, not $REF"; exit 1; }
+
+      # wordpress.org serves the version named by "Stable tag". A readme naming a
+      # version that is not on the SVN yet (a release being prepared) would make it
+      # serve trunk instead: only the released version's readme may go out.
+      - name: Check Stable tag is the released version
+        run: |
+          stable=$(sed -n 's/^Stable tag: *//p' readme.txt)
+          echo "Stable tag: $stable"
+          svn info "https://plugins.svn.wordpress.org/search-and-replace/tags/$stable/" > /dev/null 2>&1 \
+            || { echo "::error::$stable is not released on wordpress.org: publish the release instead"; exit 1; }
+
+      # Copies readme.txt to trunk and to tags/<Stable tag>, mirrors .wordpress-org/
+      # to the SVN assets folder (a file removed here is removed there), one commit.
+      - name: Commit to the wordpress.org SVN
+        uses: 10up/action-wordpress-plugin-asset-update@2480306f6f693672726d08b5917ea114cb2825f7 # 2.2.0
+        env:
+          SLUG: search-and-replace
+          IGNORE_OTHER_FILES: true
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
