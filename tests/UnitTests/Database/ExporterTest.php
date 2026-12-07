@@ -51,7 +51,7 @@ class ExporterTest extends AbstractTestCase {
 			->andReturnUsing(
 				function () use ( $dir ) {
 					// The owner must be known before anything is written to the file.
-					$this->assertFileNotExists( $dir . 'test__database_wp__2_5.sql' );
+					$this->assertFileDoesNotExist( $dir . 'test__database_wp__2_5.sql' );
 				}
 			);
 
