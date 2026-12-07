@@ -7,7 +7,7 @@
  * Author:		 WP MEDIA SAS
  * Author URI:	 https://wp-media.me/
  * Contributors: s-hinse, derpixler, ChriCo, Bueltge, inpsyde
- * Version:      3.2.4
+ * Version:      3.2.5
  * Requires PHP: 7.4
  * Text Domain:  search-and-replace
  * Domain Path:  /languages

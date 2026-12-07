@@ -4,7 +4,7 @@ Tags: search, replace, import, sql, migrate,
 Requires at least: 4.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 3.2.4
+Stable tag: 3.2.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -64,6 +64,11 @@ You want to donate - we prefer a [positive review](https://wordpress.org/support
 5. Result screen after search or search and replace
 
 == Changelog ==
+= 3.2.5 (2026-12-07) =
+* Each site and user now gets their own backup file. [#157](https://github.com/wp-media/search-and-replace/pull/157)
+* Require PHP 7.4 or later. [#158](https://github.com/wp-media/search-and-replace/pull/158)
+* Fix deprecation notices on PHP 8.1 and later. [#148](https://github.com/wp-media/search-and-replace/issues/148)
+
 = 3.2.4 (2026-11-12) =
 * Validate every submitted table against the available tables. [#149](https://github.com/wp-media/search-and-replace/pull/149)
 * Require a network capability for the SQL import on multisite. [#150](https://github.com/wp-media/search-and-replace/pull/150)
