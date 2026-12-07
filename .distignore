@@ -1,0 +1,29 @@
+# What the release workflow leaves out of the plugin shipped to wordpress.org
+# (rsync --exclude-from, read by 10up/action-wordpress-plugin-deploy).
+# Everything else in the checkout ships: LICENSE, assets/css, assets/js, inc/,
+# inpsyde-search-replace.php, readme.txt and vendor/ (autoloader only, built with --no-dev).
+
+/.git
+/.github
+/.ddev
+/.distignore
+/.gitattributes
+/.gitignore
+/.phpunit.result.cache
+/assets/.gitattributes
+/assets/wporg
+/docs
+/node_modules
+/tests
+/AGENTS.md
+/CHANGELOG.md
+/CLAUDE.md
+/CONTRIBUTING.md
+/Gruntfile.js
+/README.md
+/composer.json
+/composer.lock
+/package.json
+/package-lock.json
+/phpcs.xml.dist
+/phpunit.xml.dist
