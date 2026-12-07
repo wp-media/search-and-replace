@@ -177,9 +177,9 @@ class Replace {
 		// Prepare CSV data
 		if ( null !== $csv ) {
 			$csv_lines = explode( "\n", $csv );
-			$csv_head  = str_getcsv( 'search,replace' );
+			$csv_head  = str_getcsv( 'search,replace', ',', '"', '\\' );
 			foreach ( $csv_lines as $line ) {
-				$this->csv_data[] = array_combine( $csv_head, str_getcsv( $line ) );
+				$this->csv_data[] = array_combine( $csv_head, str_getcsv( $line, ',', '"', '\\' ) );
 			}
 		}
 

@@ -110,10 +110,10 @@ class FileDownloader {
 		// Get search & replace values in order to highlight them in the results.
 		// @codingStandardsIgnoreStart
 		$search  = isset( $_POST['search'] ) ?
-			esc_html( filter_var( $_POST ['search'], FILTER_SANITIZE_STRING ) ) :
+			esc_html( sanitize_text_field( wp_unslash( $_POST['search'] ) ) ) :
 			'';
 		$replace = isset( $_POST['replace'] ) ?
-			esc_html( filter_var( $_POST ['replace'], FILTER_SANITIZE_STRING ) ) :
+			esc_html( sanitize_text_field( wp_unslash( $_POST['replace'] ) ) ) :
 			'';
 		// @codingStandardsIgnoreEnd
 
@@ -312,7 +312,7 @@ class FileDownloader {
 		// Retrieve the nonce value.
 		// @codingStandardsIgnoreStart
 		$nonce = isset( $_POST[ $this->nonce_name ] ) ?
-			filter_var( $_POST[ $this->nonce_name ], FILTER_SANITIZE_STRING )
+			sanitize_text_field( wp_unslash( $_POST[ $this->nonce_name ] ) )
 			: '';
 		// @codingStandardsIgnoreEnd
 
@@ -332,7 +332,7 @@ class FileDownloader {
 
 		// Get the action to perform.
 		// @codingStandardsIgnoreLine
-		$action = isset( $_POST['action'] ) ? filter_var( $_POST['action'], FILTER_SANITIZE_STRING ) : '';
+		$action = isset( $_POST['action'] ) ? sanitize_text_field( wp_unslash( $_POST['action'] ) ) : '';
 
 		if ( 'download_file' !== $action ) {
 			return false;

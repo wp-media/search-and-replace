@@ -8,6 +8,7 @@
  * Author URI:	 https://wp-media.me/
  * Contributors: s-hinse, derpixler, ChriCo, Bueltge, inpsyde
  * Version:      3.2.4
+ * Requires PHP: 7.4
  * Text Domain:  search-and-replace
  * Domain Path:  /languages
  * License:      GPLv2+
@@ -26,7 +27,7 @@ register_activation_hook( __FILE__, 'search_replace_activate' );
  * Validate requirements on activation
  *
  * Runs on plugin activation.
- * Check if php min 5.6.0 if not deactivate the plugin.
+ * Check if php min 7.4.0 if not deactivate the plugin.
  *
  * @since 3.1.1
  *
@@ -34,7 +35,7 @@ register_activation_hook( __FILE__, 'search_replace_activate' );
  */
 function search_replace_activate() {
 
-	$required_php_version = '5.6.0';
+	$required_php_version = '7.4.0';
 	$correct_php_version  = version_compare( PHP_VERSION, $required_php_version, '>=' );
 
 	search_replace_textdomain();

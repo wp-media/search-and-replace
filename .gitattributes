@@ -13,5 +13,8 @@ README.md           export-ignore
 composer.json       export-ignore
 package.json        export-ignore
 phpunit.xml.dist    export-ignore
-.travis.yml         export-ignore
 wporg-assets        export-ignore
+.github/            export-ignore
+docs/               export-ignore
+AGENTS.md           export-ignore
+CLAUDE.md           export-ignore

@@ -18,7 +18,7 @@ class ReplaceTest extends AbstractTestCase {
 		$testee = new Replace( $dbm_mock, $this->get_max_exec_mock() );
 		$result = $testee->replace_values( '', '', '' );
 
-		$this->assertContains( 'Search string is empty', $result );
+		$this->assertContains( 'Search string is empty', $result['errors'] );
 	}
 
 	public function test_string_replace() {
@@ -73,7 +73,7 @@ class ReplaceTest extends AbstractTestCase {
 		         ->once();
 
 		$testee = new Replace( $dbm_mock, $this->get_max_exec_mock() );
-		$result = $testee->replace_values( 'Mr WordPress', 'Mr. Drupal', 'wp_plugin_test_comments' );
+		$result = $testee->replace_values( 'wp_plugin_test_comments', 'Mr WordPress', 'Mr. Drupal' );
 
 		$this->assertEquals( 'Mr. Drupal', $result['changes'][0]['to'] );
 	}
@@ -131,7 +131,7 @@ class ReplaceTest extends AbstractTestCase {
 		         ->once();
 
 		$testee = new Replace( $dbm_mock, $this->get_max_exec_mock() );
-		$result = $testee->replace_values( 'Mr Wordpress', 'Mr. Drüpal', 'wp_plugin_test_comments' );
+		$result = $testee->replace_values( 'wp_plugin_test_comments', 'Mr Wordpress', 'Mr. Drüpal' );
 
 		$this->assertEquals( 'Mr. Drüpal', $result['changes'][0]['to'] );
 	}
@@ -189,7 +189,7 @@ class ReplaceTest extends AbstractTestCase {
 		         ->once();
 
 		$testee = new Replace( $dbm_mock, $this->get_max_exec_mock() );
-		$result = $testee->replace_values( 'Mr', 'Mrs', 'wp_plugin_test_comments' );
+		$result = $testee->replace_values( 'wp_plugin_test_comments', 'Mr', 'Mrs' );
 
 		$this->assertEquals( $result['changes'][0]['to'], 'Mrs WordPress' );
 	}
@@ -341,7 +341,7 @@ class ReplaceTest extends AbstractTestCase {
 		         ->once();
 
 		$testee = new Replace( $dbm_mock, $this->get_max_exec_mock() );
-		$result = $testee->replace_values( $search, $replace, 'wp_plugin_test_comments' );
+		$result = $testee->replace_values( 'wp_plugin_test_comments', $search, $replace );
 
 		$this->assertEquals( $expected, $result['changes'][0]['to'] );
 	}

@@ -35,7 +35,7 @@ class MaxExecutionTimeTest extends AbstractTestCase {
 
 		$this->assertSame( $max_execution_time, ini_get( 'max_execution_time' ) );
 
-		$this->assertInternalType( 'int', (int) $time );
+		$this->assertIsInt( (int) $time );
 
 		#		$testee = new Service\MaxExecutionTime;
 		$testee->set( $time );
