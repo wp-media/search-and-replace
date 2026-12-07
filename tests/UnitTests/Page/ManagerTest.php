@@ -139,4 +139,91 @@ class ManagerTest extends AbstractTestCase {
 
 		$manager->register_pages();
 	}
+
+	public function test_remove_submenu_pages_keeps_only_the_first_page() {
+
+		$manager = new Manager();
+		$manager->add_page( $this->get_page( 'SearchReplace', 'search-replace' ) );
+		$manager->add_page( $this->get_page( 'SqlImport', 'sql-import' ) );
+		$manager->add_page( $this->get_page( 'Credits', 'credits' ) );
+
+		Functions\expect( 'remove_submenu_page' )->once()->with( 'tools.php', 'sql-import' );
+		Functions\expect( 'remove_submenu_page' )->once()->with( 'tools.php', 'credits' );
+
+		$manager->remove_submenu_pages();
+	}
+
+	public function test_render_shows_the_tabs_the_user_can_use_and_the_current_page() {
+
+		global $_GET, $_SERVER;
+
+		$_GET    = [ 'page' => 'credits' ];
+		$_SERVER = [ 'REQUEST_METHOD' => 'GET' ];
+
+		$search = $this->get_page( 'SearchReplace', 'search-replace' );
+		$import = $this->get_page( 'SqlImport', 'sql-import' );
+		$credits = $this->get_page( 'Credits', 'credits' );
+		$credits->shouldReceive( 'display_errors' )->once();
+		$credits->shouldReceive( 'render' )->once()->andReturnUsing(
+			function () {
+				echo 'CREDITS';
+			}
+		);
+
+		$manager = new Manager();
+		$manager->add_page( $search );
+		$manager->add_page( $import );
+		$manager->add_page( $credits );
+
+		Functions\when( 'is_multisite' )->justReturn( true );
+		Functions\when( 'admin_url' )->justReturn( 'tools.php' );
+		Functions\when( 'esc_attr' )->returnArg();
+		Functions\when( 'add_query_arg' )->alias(
+			function ( $key, $value, $url ) {
+				return "$url?$key=$value";
+			}
+		);
+		Functions\when( 'current_user_can' )->alias(
+			function ( $cap ) {
+				return 'manage_options' === $cap;
+			}
+		);
+
+		$this->expectOutputRegex(
+			'/<a class="nav-tab " href="tools.php\?page=search-replace">SearchReplace<\/a>'
+			. '<a class="nav-tab nav-tab-active" href="tools.php\?page=credits">Credits<\/a><\/h2>'
+			. '<div class="tab__content">CREDITS<\/div><\/div>/'
+		);
+
+		$manager->render();
+	}
+
+	/**
+	 * @dataProvider asset_provider
+	 */
+	public function test_assets_load_only_on_the_plugin_pages( $method, $enqueue, $screen, $expected ) {
+
+		if ( ! defined( 'SEARCH_REPLACE_BASEDIR' ) ) {
+			define( 'SEARCH_REPLACE_BASEDIR', 'https://example.test/plugin' );
+		}
+
+		$manager = new Manager();
+		$manager->add_page( $this->get_page( 'Credits', 'credits' ) );
+
+		Functions\when( 'get_current_screen' )->justReturn( (object) [ 'id' => $screen ] );
+		Functions\expect( 'wp_register_script' )->times( $expected );
+		Functions\expect( $enqueue )->times( $expected );
+
+		$manager->$method();
+	}
+
+	public function asset_provider() {
+
+		return [
+			'css on a plugin page'     => [ 'register_css', 'wp_enqueue_style', 'tools_page_credits', 1 ],
+			'js on a plugin page'      => [ 'register_js', 'wp_enqueue_script', 'tools_page_credits', 1 ],
+			'css on another page'      => [ 'register_css', 'wp_enqueue_style', 'dashboard', 0 ],
+			'js on another page'       => [ 'register_js', 'wp_enqueue_script', 'dashboard', 0 ],
+		];
+	}
 }
