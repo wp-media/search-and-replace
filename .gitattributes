@@ -4,7 +4,7 @@
 .git                export-ignore
 .gitignore          export-ignore
 .gitattributes      export-ignore
-test/               export-ignore
+tests/              export-ignore
 CHANGELOG.md        export-ignore
 CONTRIBUTING.md     export-ignore
 Gruntfile.js        export-ignore
@@ -18,3 +18,6 @@ wporg-assets        export-ignore
 docs/               export-ignore
 AGENTS.md           export-ignore
 CLAUDE.md           export-ignore
+.distignore         export-ignore
+package-lock.json   export-ignore
+.ddev/              export-ignore

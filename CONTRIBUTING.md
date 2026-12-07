@@ -24,7 +24,7 @@ Thanks for contributing to Search & Replace WordPress plugin &mdash; you rock!
 * Make commits of logical units.
 * Make sure your commit messages are helpful.
 * Run `composer test` and `composer compat` before pushing ([Testing](docs/testing.md)). CI runs them on every pull request.
-* If you want to work on assets, find all relevant files in the `resources` folder. There you can initialize grunt with `npm install` and then `grunt watch` your changes.
+* Assets live in `assets/css` and `assets/js`. `npm install && npm run build` writes the `.min` files the plugin loads (they are not committed).
 
 # Submitting Changes
 * Push your changes to the according topic branch in your fork of the repository.

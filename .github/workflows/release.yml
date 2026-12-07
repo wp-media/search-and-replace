@@ -1,0 +1,81 @@
+name: Release
+
+# Publishing a GitHub release ships the plugin: CI runs once more on the tagged
+# code, the package it builds is committed to the wordpress.org SVN (trunk and
+# tags/<version>), and the same files are attached to the release as a zip.
+# How to release: docs/releasing.md.
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+# Never two deployments at once: SVN commits would race.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    name: CI
+    # A pre-release is a GitHub release only, never sent to wordpress.org.
+    if: ${{ !github.event.release.prerelease }}
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    name: Deploy to wordpress.org
+    needs: ci
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    # Holds the SVN credentials; a required reviewer there makes every release wait for one approval.
+    environment:
+      name: wordpress.org
+      url: https://wordpress.org/plugins/search-and-replace/
+    permissions:
+      # To attach the zip to the release.
+      contents: write
+    steps:
+      # The package CI just built and checked, not a second build.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: search-and-replace
+          path: build/
+
+      # wordpress.org serves "Stable tag", WordPress compares "Version": a tag that
+      # matches neither would ship a release nobody gets, or one that never stops updating.
+      - name: Check the tag matches the plugin version
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        working-directory: build/search-and-replace
+        run: |
+          header=$(sed -n 's/^ \* Version: *//p' inpsyde-search-replace.php)
+          stable=$(sed -n 's/^Stable tag: *//p' readme.txt)
+          echo "Tag $TAG, plugin header $header, readme Stable tag $stable"
+          if [ "$TAG" != "$header" ] || [ "$TAG" != "$stable" ]; then
+            echo "::error::Tag, Version header and Stable tag must be the same version"
+            exit 1
+          fi
+          grep -q "^= $TAG " readme.txt || { echo "::error::readme.txt has no changelog entry for $TAG"; exit 1; }
+
+      # Copies the package to trunk, copies trunk to tags/<version> and commits both.
+      # wordpress.org banners and screenshots are left alone (no .wordpress-org
+      # folder): they change rarely and by hand.
+      - name: Commit to the wordpress.org SVN
+        uses: 10up/action-wordpress-plugin-deploy@54bd289b8525fd23a5c365ec369185f2966529c2 # 2.3.0
+        env:
+          SLUG: search-and-replace
+          VERSION: ${{ github.event.release.tag_name }}
+          BUILD_DIR: build/search-and-replace
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+
+      - name: Attach the zip to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        working-directory: build
+        run: |
+          zip -qr "search-and-replace.$TAG.zip" search-and-replace
+          gh release upload "$TAG" "search-and-replace.$TAG.zip" --repo "$GITHUB_REPOSITORY" --clobber

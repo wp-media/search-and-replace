@@ -25,8 +25,12 @@ composer test       # PHPUnit, deprecations fail the run
 composer compat     # PHPCompatibility against PHP 7.4+
 ```
 
-CI runs both on every pull request, the tests on PHP 7.4 to 8.4, plus a secret scan and a lint of the workflows. See [Testing](docs/testing.md). `composer lint` (WordPress Coding Standards) runs but is not gated yet: the legacy code has more than 200 violations.
+CI runs both on every pull request, the tests on PHP 7.4 to 8.4, plus the plugin package, a secret scan and a lint of the workflows. See [Testing](docs/testing.md). `composer lint` (WordPress Coding Standards) runs but is not gated yet: the legacy code has more than 200 violations.
 
 ## Pull requests
 
-Target `master`. Use the template in `.github/PULL_REQUEST_TEMPLATE.md`. A security fix describes the problem in words, never the request that exploits it.
+Target `master`. Use the template in `.github/PULL_REQUEST_TEMPLATE.md`. A fix for an unreleased vulnerability goes through the repository's GitHub Security Advisory, not a public pull request; its changelog describes the problem in words, never the request that exploits it.
+
+## Releases
+
+Merge a version bump, publish a GitHub release: CI then ships to wordpress.org. See [Releasing](docs/releasing.md).
