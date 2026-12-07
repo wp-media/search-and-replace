@@ -1,8 +1,5 @@
 # Search & Replace
 
-## UNMAINTAINED
-Note: This version of the plugin is not maintained anymore.
-
 ## Description:
 With Search & Replace you can search for everything and replace this with everything **but before** you do this you can easily **create** a simple **database backup** and restore it.
 
