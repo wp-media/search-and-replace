@@ -60,8 +60,8 @@ jobs:
           grep -q "^= $TAG " readme.txt || { echo "::error::readme.txt has no changelog entry for $TAG"; exit 1; }
 
       # Copies the package to trunk, copies trunk to tags/<version> and commits both.
-      # wordpress.org banners and screenshots are left alone (no .wordpress-org
-      # folder): they change rarely and by hand.
+      # Banners, icons and screenshots are left alone (this job has no checkout, so
+      # no .wordpress-org folder): the "Update the wordpress.org page" workflow syncs them.
       - name: Commit to the wordpress.org SVN
         uses: 10up/action-wordpress-plugin-deploy@54bd289b8525fd23a5c365ec369185f2966529c2 # 2.3.0
         env:

@@ -1,6 +1,6 @@
 # Releasing
 
-A release is two steps for a person: merge a version bump, publish a GitHub release. `.github/workflows/release.yml` does the rest.
+A release is two steps for a person: merge a version bump, publish a GitHub release. `.github/workflows/release.yml` does the rest. A change to the wordpress.org page alone needs no release: see [Readme or banners only](#readme-or-banners-only-without-a-release).
 
 ## Steps
 
@@ -30,10 +30,20 @@ The checkout minus [`.distignore`](../.distignore), after `composer update --no-
 - Repository secrets `SVN_USERNAME` and `SVN_PASSWORD`: the `wp_media` wordpress.org account, a committer of the plugin. The password is the SVN password from the wordpress.org profile (Account & Security), not the account password. Generating a new one invalidates the old one, which other wp-media repositories use too.
 - The `wordpress.org` environment the deploy job runs in. Adding a required reviewer there makes each release wait for one approval before anything reaches SVN.
 
-## What it does not do
+## Readme or banners only, without a release
 
-- **Banners, icons and screenshots** on the wordpress.org page live in the SVN `assets/` folder and are updated by hand (`svn` checkout of `https://plugins.svn.wordpress.org/search-and-replace/assets`). Their sources are in `assets/wporg/`.
-- **Fix a failed release by retagging.** If the deploy failed before the SVN commit, fix the cause and re-run the failed jobs. If `tags/X.Y.Z` already exists on SVN, the action stops without committing: ship the fix as the next version.
+A change to the wordpress.org page alone (description, FAQ, `Tested up to`, banners, icons, screenshots) needs no new version:
+
+1. Change `readme.txt` or the images in [`.wordpress-org/`](../.wordpress-org) in a pull request, and merge it.
+2. In Actions, run **Update the wordpress.org page** on `master`.
+
+It copies `readme.txt` to SVN `trunk` and to the released tag, and mirrors `.wordpress-org/` to the SVN `assets/` folder: an image removed from the folder is removed from wordpress.org. It refuses to run while the readme's `Stable tag` names a version not released yet (a merged "Prepare release" pull request): publish that release instead. Plugin code is never sent this way.
+
+`.wordpress-org/` holds what wordpress.org shows today; the Photoshop sources are in `assets/wporg/psd/`.
+
+## When a release fails
+
+Do not retag. If the deploy failed before the SVN commit, fix the cause and re-run the failed jobs. If `tags/X.Y.Z` already exists on SVN, the action stops without committing: ship the fix as the next version.
 
 ## Security releases
 

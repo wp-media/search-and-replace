@@ -21,3 +21,4 @@ CLAUDE.md           export-ignore
 .distignore         export-ignore
 package-lock.json   export-ignore
 .ddev/              export-ignore
+.wordpress-org/      export-ignore

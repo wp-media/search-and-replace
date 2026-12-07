@@ -33,4 +33,4 @@ Target `master`. Use the template in `.github/PULL_REQUEST_TEMPLATE.md`. A fix f
 
 ## Releases
 
-Merge a version bump, publish a GitHub release: CI then ships to wordpress.org. See [Releasing](docs/releasing.md).
+Merge a version bump, publish a GitHub release: CI then ships to wordpress.org. The readme and banners alone go out without a release, from the "Update the wordpress.org page" workflow. See [Releasing](docs/releasing.md).
