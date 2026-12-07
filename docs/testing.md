@@ -8,6 +8,7 @@ CI (`.github/workflows/ci.yml`) is one job per question, so a red pull request s
 |---|---|---|
 | `PHP compatibility` | Does every file run on PHP 7.4 and later, no removed or deprecated function? | `composer compat` |
 | `PHPUnit on PHP 7.4` … `8.4` | Do the tests pass, with no deprecation, on each supported PHP? | `composer test` |
+| `Plugin package` | Does the plugin build, and which files ship? Its artifact is the installable zip. | see [Releasing](releasing.md) |
 | `No committed secrets` | Is a credential anywhere in the history? (gitleaks) | see below |
 | `GitHub Actions lint` | Are the workflows valid and safe? (actionlint, zizmor) | see below |
 
