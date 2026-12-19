@@ -114,12 +114,8 @@ class Exporter {
 		$wp_blogs_table = $table_prefix . 'blogs';
 
 		// One file per site and user: a shared name let other sites read a backup while it was being written.
-		$this->backup_filename = sprintf(
-			'%s_%s_%d_%d.sql',
-			DB_NAME,
-			'' === $new_table_prefix ? $table_prefix : $new_table_prefix,
-			get_current_blog_id(),
-			get_current_user_id()
+		$this->backup_filename = $this->build_backup_filename(
+			'' === $new_table_prefix ? $table_prefix : $new_table_prefix
 		);
 
 		// If the directory for the backup isn't writable, don't proceed.
@@ -213,6 +209,32 @@ class Exporter {
 		$report ['filename'] = $this->backup_filename;
 
 		return $report;
+	}
+
+	/**
+	 * Builds the backup file name: database, prefix, site slug (multisite only), blog ID, user ID.
+	 *
+	 * The blog and user IDs stay in the name so each backup remains unique per site and user.
+	 *
+	 * @param string $prefix The table prefix used for the backup.
+	 *
+	 * @return string
+	 */
+	private function build_backup_filename( $prefix ) {
+
+		$parts = array( DB_NAME, rtrim( $prefix, '_' ) );
+
+		if ( is_multisite() ) {
+			$slug = substr( sanitize_key( str_replace( ' ', '-', get_bloginfo( 'name' ) ) ), 0, 30 );
+			if ( '' !== $slug ) {
+				$parts[] = $slug;
+			}
+		}
+
+		$parts[] = get_current_blog_id();
+		$parts[] = get_current_user_id();
+
+		return implode( '_', $parts ) . '.sql';
 	}
 
 	/**
