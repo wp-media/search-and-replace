@@ -45,22 +45,23 @@ class ExporterTest extends AbstractTestCase {
 		Functions\when( '__' )->returnArg( 1 );
 		Functions\when( 'get_current_blog_id' )->justReturn( 2 );
 		Functions\when( 'get_current_user_id' )->justReturn( 5 );
+		Functions\when( 'is_multisite' )->justReturn( false );
 		Functions\expect( 'set_site_transient' )
 			->once()
-			->with( 'insr_backup_' . md5( 'test__database_wp__2_5.sql' ), '2:5', 3600 )
+			->with( 'insr_backup_' . md5( 'test__database_wp_2_5.sql' ), '2:5', 3600 )
 			->andReturnUsing(
 				function () use ( $dir ) {
 					// The owner must be known before anything is written to the file.
-					$this->assertFileDoesNotExist( $dir . 'test__database_wp__2_5.sql' );
+					$this->assertFileDoesNotExist( $dir . 'test__database_wp_2_5.sql' );
 				}
 			);
 
-		@unlink( $dir . 'test__database_wp__2_5.sql' );
+		@unlink( $dir . 'test__database_wp_2_5.sql' );
 		$report = $this->get_exporter()->db_backup();
 
-		$this->assertSame( 'test__database_wp__2_5.sql', $report['filename'] );
+		$this->assertSame( 'test__database_wp_2_5.sql', $report['filename'] );
 
-		@unlink( $dir . 'test__database_wp__2_5.sql' );
+		@unlink( $dir . 'test__database_wp_2_5.sql' );
 	}
 
 	public function test_db_backup_uses_a_file_per_site_and_user() {
@@ -73,6 +74,7 @@ class ExporterTest extends AbstractTestCase {
 		Functions\when( 'set_site_transient' )->justReturn( true );
 		Functions\when( 'get_current_blog_id' )->justReturn( 1 );
 		Functions\when( 'get_current_user_id' )->justReturn( 1 );
+		Functions\when( 'is_multisite' )->justReturn( false );
 
 		$main_site = $this->get_exporter()->db_backup()['filename'];
 
@@ -85,6 +87,47 @@ class ExporterTest extends AbstractTestCase {
 
 		@unlink( $dir . $main_site );
 		@unlink( $dir . $subsite );
+	}
+
+	/**
+	 * @dataProvider multisite_blog_name_provider
+	 *
+	 * @param string $blog_name
+	 * @param string $expected
+	 */
+	public function test_db_backup_adds_the_blog_name_on_multisite( $blog_name, $expected ) {
+
+		$dir = sys_get_temp_dir() . '/';
+
+		Functions\when( 'get_temp_dir' )->justReturn( $dir );
+		Functions\when( 'esc_attr__' )->returnArg( 1 );
+		Functions\when( '__' )->returnArg( 1 );
+		Functions\when( 'set_site_transient' )->justReturn( true );
+		Functions\when( 'get_current_blog_id' )->justReturn( 2 );
+		Functions\when( 'get_current_user_id' )->justReturn( 5 );
+		Functions\when( 'is_multisite' )->justReturn( true );
+		Functions\when( 'get_bloginfo' )->justReturn( $blog_name );
+		Functions\when( 'sanitize_key' )->alias(
+			function ( $key ) {
+				return preg_replace( '/[^a-z0-9_\-]/', '', strtolower( $key ) );
+			}
+		);
+
+		$filename = $this->get_exporter()->db_backup()['filename'];
+
+		$this->assertSame( $expected, $filename );
+
+		@unlink( $dir . $filename );
+	}
+
+	public function multisite_blog_name_provider() {
+
+		return [
+			'plain name'                     => [ 'Site Two', 'test__database_wp_site-two_2_5.sql' ],
+			'special characters'             => [ 'Café & Co.', 'test__database_wp_caf--co_2_5.sql' ],
+			'name with no usable characters' => [ '日本', 'test__database_wp_2_5.sql' ],
+			'very long name'                 => [ str_repeat( 'a', 50 ), 'test__database_wp_' . str_repeat( 'a', 30 ) . '_2_5.sql' ],
+		];
 	}
 
 	/**
